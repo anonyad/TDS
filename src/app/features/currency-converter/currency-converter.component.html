@@ -1,0 +1,95 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow">
+        <div class="card-body p-4">
+          <h1 class="card-title text-center mb-4">Currency Converter</h1>
+
+          <form [formGroup]="form">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="fromAmount" class="form-label">Amount</label>
+                <input
+                  id="fromAmount"
+                  type="number"
+                  class="form-control form-control-lg"
+                  formControlName="fromAmount"
+                  placeholder="1"
+                  step="0.01"
+                  min="0.01"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="fromCurrency" class="form-label">From</label>
+                <select id="fromCurrency" class="form-select form-select-lg" formControlName="fromCurrency">
+                  @for (currency of currencies(); track currency.id) {
+                    <option [value]="currency.short_code">
+                      {{ currency.name }} ({{ currency.short_code }})
+                    </option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="toAmount" class="form-label">Amount</label>
+                <input
+                  id="toAmount"
+                  type="number"
+                  class="form-control form-control-lg"
+                  formControlName="toAmount"
+                  placeholder="0"
+                  step="0.01"
+                  min="0.01"
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="toCurrency" class="form-label">To</label>
+                <select id="toCurrency" class="form-select form-select-lg" formControlName="toCurrency">
+                  @for (currency of currencies(); track currency.id) {
+                    <option [value]="currency.short_code">
+                      {{ currency.name }} ({{ currency.short_code }})
+                    </option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="text-center mb-3">
+              <button type="button" class="btn btn-outline-secondary" (click)="onSwap()">
+                ⇄ Swap Currencies
+              </button>
+            </div>
+
+            @if (convertRate() !== null && form.get('fromCurrency')?.value && form.get('toCurrency')?.value) {
+              <div class="alert alert-info">
+                <small class="mb-0">
+                  Exchange Rate: 1 {{ form.get('fromCurrency')?.value }} = {{ convertRate() | number:'1.6-8' }} {{ form.get('toCurrency')?.value }}
+                </small>
+              </div>
+            }
+
+            @if (currencyError() || convertError()) {
+              <div class="alert alert-danger mt-3">
+                @if (currencyError()) {
+                  <p class="mb-0">Error loading currencies: {{ currencyError() }}</p>
+                }
+                @if (convertError()) {
+                  <p class="mb-0">Error converting: {{ convertError() }}</p>
+                }
+              </div>
+            }
+
+            @if (currencyLoading()) {
+              <div class="text-center mt-3 text-muted">
+                <div class="spinner-border spinner-border-sm me-2"></div>
+                Loading currencies...
+              </div>
+            }
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
